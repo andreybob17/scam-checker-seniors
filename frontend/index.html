@@ -219,7 +219,7 @@
   </div>
 
   <script>
-    const API_URL = 'http://localhost:8000/analyze';
+    const API_URL = '/analyze';
     let senderKnown = null; // null = not answered, true = yes, false = no
 
     function setSender(choice) {
@@ -258,7 +258,7 @@
         const data = await resp.json();
         showResult(data);
       } catch (e) {
-        showError('Could not reach the server. Make sure it is running at ' + API_URL);
+        showError('Could not reach the server. Please try again in a moment.');
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Check This Message';

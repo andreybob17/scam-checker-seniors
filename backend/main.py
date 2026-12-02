@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -23,6 +24,7 @@ load_dotenv()
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -85,6 +87,15 @@ async def analyze_message(request: Request, body: AnalyzeRequest):
     a next step, and any deterministic flags (display-name mismatch, lookalike domain).
     """
     return await analyzer.run(body)
+
+
+# ---------------------------------------------------------------------------
+# Frontend — served at /
+# Must be mounted AFTER all API routes so /analyze is not shadowed.
+# ---------------------------------------------------------------------------
+_frontend_dir = Path(__file__).parent.parent / "frontend"
+if _frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=_frontend_dir, html=True), name="frontend")
 
 
 # ---------------------------------------------------------------------------
