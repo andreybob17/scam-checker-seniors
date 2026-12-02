@@ -43,7 +43,8 @@ async def main() -> int:
     for c in cases:
         flags = run_checks(c.get("sender_display_name"), c.get("sender_email"))
         flags_summary = "  ".join(f.detail for f in flags)
-        result = await oa.analyze(c["message"], flags_summary)
+        sender_known = c.get("sender_known")  # None if not present in test case
+        result = await oa.analyze(c["message"], flags_summary, sender_known)
 
         ev = c["expected_verdict"]
         ef = c.get("expected_flags", [])

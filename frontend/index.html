@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Checker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      color: #0d3b66;
+    }
+
+    .subtitle {
+      font-size: 1.25rem;
+      color: #444;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem 2rem 2.5rem;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+    }
+
+    label {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: #0d3b66;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      font-size: 1.2rem;
+      padding: 1rem;
+      border: 2px solid #bcd0e8;
+      border-radius: 10px;
+      resize: vertical;
+      line-height: 1.6;
+      color: #1a1a1a;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #1a6fbf;
+    }
+
+    /* ---- sender-known question ---- */
+    .sender-question {
+      margin-top: 1.6rem;
+      padding: 1.2rem 1.4rem;
+      background: #eef5ff;
+      border: 2px solid #bcd0e8;
+      border-radius: 12px;
+    }
+
+    .sender-question .question-text {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #0d3b66;
+      margin-bottom: 1rem;
+    }
+
+    .sender-btn-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sender-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.85rem 1rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border: 3px solid #bcd0e8;
+      border-radius: 10px;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .sender-btn:hover {
+      border-color: #1a6fbf;
+      background: #dceeff;
+    }
+
+    .sender-btn.selected-yes {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+
+    .sender-btn.selected-no {
+      background: #fff3cd;
+      border-color: #f0ad4e;
+      color: #856404;
+    }
+
+    .sender-btn.selected-unsure {
+      background: #e2e3e5;
+      border-color: #6c757d;
+      color: #383d41;
+    }
+
+    /* ---- check button ---- */
+    #checkBtn {
+      display: block;
+      width: 100%;
+      margin-top: 1.6rem;
+      padding: 1.1rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: #1a6fbf;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: background 0.15s;
+    }
+    #checkBtn:hover { background: #145fa8; }
+    #checkBtn:disabled { background: #7aaedc; cursor: not-allowed; }
+
+    /* ---- result box ---- */
+    #result {
+      margin-top: 1.8rem;
+      display: none;
+    }
+
+    .verdict-box {
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .verdict-scam      { background: #f8d7da; border: 2px solid #f5c2c7; color: #842029; }
+    .verdict-safe      { background: #d1e7dd; border: 2px solid #badbcc; color: #0f5132; }
+    .verdict-notsure   { background: #fff3cd; border: 2px solid #ffecb5; color: #664d03; }
+
+    .detail-box {
+      background: #f7f8fa;
+      border: 1px solid #dde3ea;
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      font-size: 1.15rem;
+      line-height: 1.65;
+    }
+    .detail-box p { margin-bottom: 0.6rem; }
+    .detail-box p:last-child { margin-bottom: 0; }
+    .detail-label { font-weight: 700; color: #0d3b66; }
+
+    .error-box {
+      background: #f8d7da;
+      border: 2px solid #f5c2c7;
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      font-size: 1.15rem;
+      color: #842029;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>🔍 Scam Checker</h1>
+  <p class="subtitle">Not sure if a message is safe? Paste it below and we'll check.</p>
+
+  <div class="card">
+    <label for="msgInput">Paste the suspicious message here:</label>
+    <textarea id="msgInput" placeholder="Type or paste the message here…" maxlength="2000"></textarea>
+
+    <!-- Sender-known question -->
+    <div class="sender-question">
+      <div class="question-text">Is this message from someone you know?</div>
+      <div class="sender-btn-row">
+        <button class="sender-btn" id="btnYes"   onclick="setSender('yes')">✅ Yes, I know them</button>
+        <button class="sender-btn" id="btnNo"    onclick="setSender('no')">❓ No, I don't know them</button>
+        <button class="sender-btn" id="btnUnsure" onclick="setSender('unsure')">🤷 Not sure</button>
+      </div>
+    </div>
+
+    <button id="checkBtn" onclick="checkMessage()">Check This Message</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8000/analyze';
+    let senderKnown = null; // null = not answered, true = yes, false = no
+
+    function setSender(choice) {
+      document.getElementById('btnYes').className    = 'sender-btn' + (choice === 'yes'    ? ' selected-yes'    : '');
+      document.getElementById('btnNo').className     = 'sender-btn' + (choice === 'no'     ? ' selected-no'     : '');
+      document.getElementById('btnUnsure').className = 'sender-btn' + (choice === 'unsure' ? ' selected-unsure' : '');
+      if (choice === 'yes')    senderKnown = true;
+      else if (choice === 'no') senderKnown = false;
+      else                      senderKnown = null;
+    }
+
+    async function checkMessage() {
+      const msg = document.getElementById('msgInput').value.trim();
+      if (!msg) { alert('Please paste a message first.'); return; }
+
+      const btn = document.getElementById('checkBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Checking…';
+
+      const body = { message: msg };
+      if (senderKnown !== null) body.sender_known = senderKnown;
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+
+        if (!resp.ok) {
+          const err = await resp.text();
+          showError('The server returned an error. Please try again. (' + resp.status + ')');
+          return;
+        }
+
+        const data = await resp.json();
+        showResult(data);
+      } catch (e) {
+        showError('Could not reach the server. Make sure it is running at ' + API_URL);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Check This Message';
+      }
+    }
+
+    function showResult(data) {
+      const verdictClass = {
+        'Scam': 'verdict-scam',
+        'Probably Safe': 'verdict-safe',
+        'Not Sure': 'verdict-notsure',
+      }[data.verdict] || 'verdict-notsure';
+
+      const verdictLabel = {
+        'Scam': '🚨 This looks like a SCAM',
+        'Probably Safe': '✅ This looks Probably Safe',
+        'Not Sure': '⚠️ Not Sure — be careful',
+      }[data.verdict] || data.verdict;
+
+      const el = document.getElementById('result');
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div class="verdict-box ${verdictClass}">${verdictLabel}</div>
+        <div class="detail-box">
+          <p><span class="detail-label">What we found:</span> ${escHtml(data.reason)}</p>
+          <p><span class="detail-label">What to do now:</span> ${escHtml(data.next_step)}</p>
+          ${data.confidence ? `<p style="color:#666;font-size:1rem;">Confidence: ${escHtml(data.confidence)}</p>` : ''}
+        </div>`;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('result');
+      el.style.display = 'block';
+      el.innerHTML = `<div class="error-box">⚠️ ${escHtml(msg)}</div>`;
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>

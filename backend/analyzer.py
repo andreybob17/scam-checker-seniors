@@ -32,7 +32,7 @@ async def run(request: AnalyzeRequest) -> AnalyzeResponse:
     flags_summary = "  ".join(f.detail for f in flags) if flags else ""
 
     # 3. Delegate to the active AI adapter
-    ai_result = await _ai_analyze(request.message, flags_summary)
+    ai_result = await _ai_analyze(request.message, flags_summary, request.sender_known)
 
     return AnalyzeResponse(
         verdict=ai_result.verdict,

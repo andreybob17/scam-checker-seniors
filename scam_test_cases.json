@@ -149,6 +149,7 @@
     "message": "Hi Linda, are we still on for lunch Thursday? I was thinking we could try that new Italian place downtown.",
     "sender_email": null,
     "sender_display_name": null,
+    "sender_known": false,
     "expected_verdict": "Not Sure",
     "expected_flags": []
   },

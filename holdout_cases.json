@@ -32,6 +32,7 @@
     "message": "We noticed a sign-in to your account from a new device in Chicago, IL at 11:42 PM. If this was you, no action is needed. If you don't recognize this activity, please secure your account.",
     "sender_email": null,
     "sender_display_name": null,
+    "sender_known": false,
     "expected_verdict": "Not Sure",
     "expected_flags": []
   }

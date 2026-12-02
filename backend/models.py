@@ -23,6 +23,10 @@ class AnalyzeRequest(BaseModel):
         None,
         description="Optional display name shown in the e-mail client (e.g. Chase Bank).",
     )
+    sender_known: Optional[bool] = Field(
+        None,
+        description="Whether the user recognises the sender. False raises suspicion; None means unknown.",
+    )
 
 
 # ---------------------------------------------------------------------------

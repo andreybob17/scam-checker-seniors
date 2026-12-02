@@ -40,10 +40,19 @@ FALLBACK_RESULT = AIResult(
 )
 
 
-def _build_prompt(message: str, flags_summary: str) -> str:
+def _build_prompt(message: str, flags_summary: str, sender_known: bool | None = None) -> str:
+    signal_parts = []
+    if flags_summary:
+        signal_parts.append(flags_summary)
+    if sender_known is False:
+        signal_parts.append(
+            "UNKNOWN SENDER: The person receiving this message does not recognise who sent it. "
+            "This raises suspicion, but a friendly or harmless message from an unknown sender "
+            "should be verdicted 'Not Sure', not 'Scam', unless other scam patterns apply."
+        )
     mismatch_block = (
-        f"\nADDITIONAL SIGNAL: {flags_summary}\n"
-        if flags_summary
+        f"\nADDITIONAL SIGNAL: {'  '.join(signal_parts)}\n"
+        if signal_parts
         else ""
     )
     return f"""You are a scam-detection assistant helping older adults stay safe online.
@@ -109,8 +118,8 @@ def _parse_response(raw: str) -> AIResult:
     return FALLBACK_RESULT
 
 
-async def analyze(message: str, flags_summary: str) -> AIResult:
-    prompt = _build_prompt(message, flags_summary)
+async def analyze(message: str, flags_summary: str, sender_known: bool | None = None) -> AIResult:
+    prompt = _build_prompt(message, flags_summary, sender_known)
     try:
         async with httpx.AsyncClient(timeout=120) as client:
             resp = await client.post(
