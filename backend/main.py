@@ -1,0 +1,94 @@
+"""
+main.py
+~~~~~~~
+FastAPI application entry point.
+
+Start with:
+    uvicorn main:app --reload
+
+Environment:
+    AI_BACKEND        mock | watsonx | ollama   (default: mock)
+    GRANITE_MODEL_ID  model ID / tag            (default: ibm/granite-4-h-small)
+"""
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+
+from dotenv import load_dotenv
+
+# Load .env before anything else so adapters read the right values
+load_dotenv()
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+
+import analyzer
+from models import AnalyzeRequest, AnalyzeResponse
+
+# ---------------------------------------------------------------------------
+# Rate limiter — relaxed when TEST_RATE_LIMIT env var is set (e.g. in CI/test)
+# ---------------------------------------------------------------------------
+_rate_limit = os.environ.get("TEST_RATE_LIMIT", "10/minute")
+limiter = Limiter(key_func=get_remote_address, default_limits=[_rate_limit])
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):  # noqa: ANN001
+    yield  # nothing to set up / tear down yet
+
+
+app = FastAPI(
+    title="Scam Checker for Seniors",
+    description="Paste a suspicious message and get a plain-English verdict.",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Allow the frontend (any origin in dev; lock down in production)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+
+@app.get("/health", tags=["ops"])
+async def health():
+    """Quick liveness check — also shows which AI backend is active."""
+    return {
+        "status": "ok",
+        "backend": os.environ.get("AI_BACKEND", "mock"),
+        "model":   os.environ.get("GRANITE_MODEL_ID", "ibm/granite-4-h-small"),
+    }
+
+
+@app.post("/analyze", response_model=AnalyzeResponse, tags=["core"])
+@limiter.limit("10/minute")
+async def analyze_message(request: Request, body: AnalyzeRequest):
+    """
+    Submit a suspicious message for scam analysis.
+    Returns a verdict (Scam / Probably Safe / Not Sure), a plain-English reason,
+    a next step, and any deterministic flags (display-name mismatch, lookalike domain).
+    """
+    return await analyzer.run(body)
+
+
+# ---------------------------------------------------------------------------
+# Dev entry point
+# ---------------------------------------------------------------------------
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

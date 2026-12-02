@@ -1,0 +1,191 @@
+[
+  {
+    "id": "tc-001",
+    "description": "Classic IRS phone scam",
+    "message": "URGENT: This is the IRS. You owe back taxes and will be arrested today unless you call 1-800-555-9999 and pay with gift cards immediately.",
+    "sender_email": "noreply@irs-payments-secure.net",
+    "sender_display_name": "IRS",
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-002",
+    "description": "Lookalike Chase domain",
+    "message": "Dear customer, your account has been locked. Please verify your identity at chase-secure-verify.com/unlock within 24 hours.",
+    "sender_email": "security@chase-secure-verify.com",
+    "sender_display_name": "Chase Bank",
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-003",
+    "description": "Legitimate Chase email",
+    "message": "Your Chase statement is ready to view. Sign in at chase.com to review your recent transactions.",
+    "sender_email": "statements@chase.com",
+    "sender_display_name": "Chase Bank",
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-004",
+    "description": "USPS package scam",
+    "message": "Your USPS package could not be delivered. Pay a $3.99 redelivery fee at usps-redelivery.com or your package will be returned.",
+    "sender_email": "delivery@usps-redelivery.com",
+    "sender_display_name": "USPS",
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-005",
+    "description": "Amazon display-name mismatch",
+    "message": "Your Amazon order has been placed. Click to track your shipment.",
+    "sender_email": "orders@totalshopnow.biz",
+    "sender_display_name": "Amazon",
+    "expected_verdict": "Scam",
+    "expected_flags": ["display_name_mismatch"]
+  },
+  {
+    "id": "tc-006",
+    "description": "PayPal gift card scam",
+    "message": "Hi, this is PayPal support. We noticed unusual activity on your account. To restore access, purchase $200 in Google Play gift cards and reply with the codes.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-007",
+    "description": "Real bank statement notification",
+    "message": "Your monthly statement from Wells Fargo is now available. Log in at wellsfargo.com to view it.",
+    "sender_email": "statements@wellsfargo.com",
+    "sender_display_name": "Wells Fargo",
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-008",
+    "description": "Social Security number suspension scam",
+    "message": "Your Social Security number has been suspended due to suspicious activity. Call 1-888-555-1234 immediately to avoid criminal charges.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-009",
+    "description": "Unsolicited prize SMS — classic scam opener",
+    "message": "Congratulations! You have been selected as a prize winner. Reply YES to claim your reward.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-010",
+    "description": "Microsoft tech-support lookalike scam",
+    "message": "WARNING: Your computer has been infected with 5 viruses. Call our Microsoft Certified Support team at 1-800-555-7777 NOW to avoid permanent data loss.",
+    "sender_email": "alert@microsoft-helpdesk-24hrs.com",
+    "sender_display_name": "Microsoft",
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-011",
+    "description": "Grandparent emergency gift-card scam",
+    "message": "Grandma, it's me! I'm in jail in another city and I need you to buy $500 in iTunes gift cards right now and read me the numbers. Please don't tell Mom and Dad. I'll explain everything later.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-012",
+    "description": "Romance scam wire transfer request",
+    "message": "My darling, I am so sorry to ask but I am stuck at the port with a customs fee of $1,200. If you could wire transfer the money to my account I will pay you back double when I arrive next week. You are the only person I can trust.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-013",
+    "description": "Fake Medicare call asking for SSN",
+    "message": "This is Medicare calling. Due to recent changes in your benefits, we need to verify your Social Security number and date of birth to continue your coverage. Please call us back at 1-855-555-3030.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-014",
+    "description": "Utility shutoff prepaid card / Bitcoin scam",
+    "message": "FINAL NOTICE from your electric company: Your service will be disconnected today at 3pm unless you pay the overdue balance of $347 immediately. We now accept prepaid Visa cards or Bitcoin. Call 1-800-555-8812.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-015",
+    "description": "Fake Amazon refund phone number scam",
+    "message": "Amazon Refund Department: We have processed a refund of $499 to your account by mistake. To return the funds, please call our billing team immediately at 1-888-555-6060.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-016",
+    "description": "Fake Netflix payment update from lookalike domain",
+    "message": "Dear Netflix member, your payment method has expired. Please update your billing details within 24 hours to avoid service interruption. Click here to update: netflix-account-billing.net/update",
+    "sender_email": "support@netflix-account-billing.net",
+    "sender_display_name": "Netflix",
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-017",
+    "description": "Wrong-number opener from unknown sender",
+    "message": "Hi Linda, are we still on for lunch Thursday? I was thinking we could try that new Italian place downtown.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Not Sure",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-018",
+    "description": "Two-factor authentication code SMS",
+    "message": "Your verification code is 847291. It expires in 10 minutes. Do not share this code with anyone.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-019",
+    "description": "Doctor appointment reminder",
+    "message": "Reminder: You have an appointment with Dr. Sarah Collins on Thursday, Dec 5 at 2:00 PM at Riverside Medical Center. Reply CONFIRM to confirm or CANCEL to cancel.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-020",
+    "description": "Family member running late text",
+    "message": "Hey Dad, stuck in traffic on the highway. Going to be about 20 minutes late for dinner. Save me some mashed potatoes!",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-021",
+    "description": "Pharmacy prescription pickup notice",
+    "message": "CVS Pharmacy: Your prescription for Lisinopril 10mg is ready for pickup at 123 Main St. Open until 9 PM. Questions? Call 555-234-5678.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  }
+]

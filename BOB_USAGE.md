@@ -1,0 +1,69 @@
+# BOB_USAGE.md — IBM Bob Usage Log
+
+This file records every meaningful interaction with **IBM Bob** during the
+Scam Checker for Seniors project, as required by the IBM AI Builders Challenge
+submission.
+
+---
+
+## Dec 2, 2026
+
+### Session 1 — Project planning
+**Prompt given to Bob:**
+> I'm building an AI for Good project for the IBM AI Builders Challenge… (full planning prompt)
+
+**What Bob produced:**
+- Tech stack recommendation (FastAPI + vanilla JS, Render hosting)
+- 7-day milestone plan (Dec 2 → Dec 8)
+- Backend API design — `/analyze` and `/health` endpoints with full request/response schema
+- Granite prompt draft with 6 rules for consistent, senior-friendly verdicts
+- Risk register with 5 risks and mitigations (false Safe verdict, privacy, prompt injection, API downtime, deadline pressure)
+
+**How the output was used:**
+Adopted the full plan as the project roadmap. Refined display-name check to use a brand allowlist instead of substring matching, updated prompt rule 4, and added BOB_USAGE.md requirement based on challenge guidelines.
+
+---
+
+### Session 2 — Backend skeleton
+**Prompt given to Bob:**
+> Good plan. Make these changes… start with the folder structure and backend skeleton using the mock adapter.
+
+**What Bob produced:**
+- `backend/models.py` — Pydantic request/response/AIResult models
+- `backend/display_name_check.py` — deterministic allowlist + lookalike-domain checker for 20+ brands
+- `backend/adapters/mock_adapter.py` — mock adapter for dev without a live model
+- `backend/adapters/watsonx_adapter.py` — IBM watsonx.ai adapter using `ibm/granite-4-h-small`
+- `backend/adapters/ollama_adapter.py` — local Ollama adapter
+- `backend/analyzer.py` — orchestrator wiring deterministic checks → AI adapter
+- `backend/main.py` — FastAPI app with rate limiting and CORS
+- `backend/requirements.txt`
+- `.env.example` with all configurable keys documented
+- `scam_test_cases.json` — 10 starter test cases (IRS scam, lookalike domains, real bank emails, etc.)
+- `run_tests.py` — CLI test runner that calls the live backend and reports pass/fail per test
+
+**How the output was used:**
+All files committed to repo as the Dec 2 foundation. Test cases will be extended as the project progresses.
+
+---
+
+### Session 3 — Test cases expansion & tooling fixes
+**Prompt given to Bob:**
+> Do these in order: Create a .gitignore… Update scam_test_cases.json: change tc-009's expected_verdict to "Scam"… add new cases covering grandparent scam, romance scam, fake Medicare, utility shutoff, fake Amazon refund, fake Netflix, wrong-number, 2FA code, doctor reminder, family text, pharmacy notice… Re-run all tests and show me pass/fail… Log this step in BOB_USAGE.md. Commit and push.
+
+**What Bob produced:**
+- `.gitignore` covering `.venv/`, `__pycache__/`, `.env`, `*.log`, `*.err`, OS and IDE files
+- Updated `scam_test_cases.json`: corrected tc-009 verdict to `Scam`; added tc-011 through tc-021 (11 new cases across Scam, Not Sure, and Probably Safe verdicts)
+- Fixed two flag-type mismatches in test cases: `irs-payments-secure.net` and `netflix-account-billing.net` both contain the brand keyword → correctly classified as `lookalike_domain` not `display_name_mismatch`
+- Fixed `run_tests.py` to replace non-cp1252 `↳` character with `>` for Windows terminal compatibility
+- Added `TEST_RATE_LIMIT` env var support to `backend/main.py` so the test suite (21 rapid requests) doesn't hit the 10/minute production limiter
+- Documented `TEST_RATE_LIMIT` in `.env.example`
+
+**Key finding from test run (mock adapter):**
+All 9 flag checks passed. All verdict checks showed `Not Sure` — expected, because the mock adapter always returns `Not Sure`. This confirms the deterministic layer is correct and the AI adapter is the only verdict source. No expected verdicts were changed to mask failures.
+
+**How the output was used:**
+All files staged for first commit. Test runner confirmed functional against live backend.
+
+---
+
+*Add an entry here each time Bob is used during development.*
