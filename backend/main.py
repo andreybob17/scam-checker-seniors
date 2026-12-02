@@ -32,6 +32,7 @@ from models import AnalyzeRequest, AnalyzeResponse
 
 # ---------------------------------------------------------------------------
 # Rate limiter — relaxed when TEST_RATE_LIMIT env var is set (e.g. in CI/test)
+# Production default: 10/minute. Set TEST_RATE_LIMIT=200/minute for the test suite.
 # ---------------------------------------------------------------------------
 _rate_limit = os.environ.get("TEST_RATE_LIMIT", "10/minute")
 limiter = Limiter(key_func=get_remote_address, default_limits=[_rate_limit])
@@ -76,7 +77,7 @@ async def health():
 
 
 @app.post("/analyze", response_model=AnalyzeResponse, tags=["core"])
-@limiter.limit("10/minute")
+@limiter.limit(_rate_limit)
 async def analyze_message(request: Request, body: AnalyzeRequest):
     """
     Submit a suspicious message for scam analysis.

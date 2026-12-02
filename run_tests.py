@@ -58,6 +58,12 @@ def main() -> int:
         default="http://localhost:8000",
         help="Base URL of the running backend (default: http://localhost:8000)",
     )
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=0.0,
+        help="Seconds to wait between requests (default: 0). Use 7 if hitting 429s).",
+    )
     args = parser.parse_args()
 
     # Locate test cases relative to this script
@@ -92,13 +98,20 @@ def main() -> int:
         payload = {k: v for k, v in payload.items() if v is not None}
 
         try:
-            resp = httpx.post(endpoint, json=payload, timeout=30)
+            resp = httpx.post(endpoint, json=payload, timeout=150)
+            if resp.status_code == 429 and args.delay == 0.0:
+                # Rate-limited and no delay set — wait 10 s and retry once
+                import time; time.sleep(10)
+                resp = httpx.post(endpoint, json=payload, timeout=150)
             resp.raise_for_status()
             data = resp.json()
         except Exception as exc:  # noqa: BLE001
             print(f"{tc_id:<10} {desc:<40} {'ERROR':<8} {'—':<6}  {RED}FAIL{RESET}  ({exc})")
             failed += 1
             continue
+
+        if args.delay > 0:
+            import time; time.sleep(args.delay)
 
         actual_v = data.get("verdict", "")
         actual_f = data.get("flags", [])

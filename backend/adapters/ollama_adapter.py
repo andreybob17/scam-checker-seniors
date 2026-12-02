@@ -21,7 +21,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from models import AIResult
 
 OLLAMA_URL  = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-MODEL_NAME  = os.environ.get("GRANITE_MODEL_ID", "granite3-dense:8b")
+# OLLAMA_MODEL takes precedence; GRANITE_MODEL_ID is the shared fallback
+MODEL_NAME  = (
+    os.environ.get("OLLAMA_MODEL")
+    or os.environ.get("GRANITE_MODEL_ID")
+    or "granite3-dense:8b"
+)
 GENERATE_URL = f"{OLLAMA_URL}/api/generate"
 
 FALLBACK_RESULT = AIResult(
@@ -48,6 +53,26 @@ Analyze the message below and return ONLY a valid JSON object — no other text.
 {message}
 --- MESSAGE END ---
 {mismatch_block}
+ALWAYS verdict "Scam" (never "Not Sure") if the message contains ANY of these patterns:
+- Asks for gift cards, wire transfer, cryptocurrency, or prepaid debit cards as payment
+- Claims your government ID, Social Security number, or Medicare number is suspended or invalid
+- Claims to be a government agency (IRS, Social Security, Medicare, police) demanding immediate payment
+- Offers an unexpected prize, lottery, or reward and asks you to reply or call to claim it
+- Claims someone you love is in trouble (arrested, injured) and needs money urgently
+- Asks you to verify personal info (SSN, date of birth, bank account) over the phone or by clicking a link
+- Creates extreme urgency with threats of arrest, service cutoff, or loss of benefits
+
+ALWAYS verdict "Probably Safe" (never "Not Sure") if the message matches ALL of these:
+- Contains NO request for money, gift cards, wire transfer, cryptocurrency, or personal information
+- Contains NO urgent threats or pressure to act immediately
+- AND matches one of these safe patterns:
+  * A one-time login or verification code (e.g. "Your code is 847291. Expires in 10 minutes.") — these are always Probably Safe even if they say "do not share this code"
+  * A routine appointment, delivery, or prescription reminder asking you to confirm or cancel
+  * A casual personal message from someone you know (friend, family) with no financial request AND the message clearly refers to a shared personal context (names, plans, places)
+  * A bank or service statement notification that only says your statement is ready, with no link to click
+
+verdict "Not Sure" is correct when NONE of the above Scam or Probably Safe patterns clearly apply — especially for unexpected messages from unknown senders that are friendly or vague with no obvious context, even if they seem harmless.
+
 Return this exact JSON structure:
 {{
   "verdict": "<Scam | Probably Safe | Not Sure>",
@@ -62,7 +87,7 @@ Rules:
 3. next_step must be under 25 words
 4. In next_step, you may tell the user to contact the real company using a phone number or website they already know, never one from the message.
 5. If the message is in a language other than English, still reply in English
-6. When in doubt, choose "Not Sure" rather than "Probably Safe"
+6. Apply the Scam and Probably Safe blocks above strictly before using your own judgement
 """
 
 
@@ -87,7 +112,7 @@ def _parse_response(raw: str) -> AIResult:
 async def analyze(message: str, flags_summary: str) -> AIResult:
     prompt = _build_prompt(message, flags_summary)
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with httpx.AsyncClient(timeout=120) as client:
             resp = await client.post(
                 GENERATE_URL,
                 json={

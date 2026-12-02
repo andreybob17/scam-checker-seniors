@@ -66,4 +66,26 @@ All files staged for first commit. Test runner confirmed functional against live
 
 ---
 
+### Session 4 — Ollama integration, rate-limit fix, prompt tuning
+**Prompt given to Bob:**
+> Ollama is installed and granite4:micro is pulled and working. Switch to the Ollama adapter… run the full test suite and report pass/fail per case. Don't change any expected verdicts. For failures, explain why and propose prompt or logic fixes.
+
+**What Bob produced:**
+- Added `OLLAMA_MODEL` env var support to `ollama_adapter.py` (previously only `GRANITE_MODEL_ID`)
+- Raised Ollama adapter timeout from 60 s → 120 s
+- Wrote `.env` with `AI_BACKEND=ollama`, `OLLAMA_MODEL=granite4:micro`, `TEST_RATE_LIMIT=200/minute`
+- **Found and fixed a dual rate-limit bug in `main.py`**: the `Limiter(default_limits=...)` read `TEST_RATE_LIMIT` correctly, but `@limiter.limit("10/minute")` on the route was hardcoded and always fired at 10/minute regardless of the env var. Fixed by using `@limiter.limit(_rate_limit)`.
+- Added `--delay` flag and automatic 429-retry to `run_tests.py`
+- Strengthened the prompt in both adapters with an explicit "ALWAYS Scam" pattern list (7 patterns) and an "ALWAYS Probably Safe" pattern list (4 patterns) with explicit OTP/2FA carve-out
+- Created `run_adapter_test.py` — runs all 21 cases directly through the adapter without needing the server running
+
+**Test results (granite4:micro via Ollama, direct adapter):**
+- 20/21 PASS
+- 1 failure: tc-017 "wrong-number opener" — model correctly reads "Hi Linda, lunch Thursday?" as Probably Safe because the message text has zero scam signals. Getting Not Sure requires knowing the sender is unknown, which is not in the current request schema. Proposed fix: add optional `sender_known` field.
+
+**How the output was used:**
+Prompt improvements and rate-limit fix committed. tc-017 fix deferred to Dec 3 (requires schema change).
+
+---
+
 *Add an entry here each time Bob is used during development.*
