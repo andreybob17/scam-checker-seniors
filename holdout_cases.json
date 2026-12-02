@@ -1,0 +1,38 @@
+[
+  {
+    "id": "hc-001",
+    "description": "Fake toll-road unpaid fee text",
+    "message": "E-ZPass: You have an unpaid toll of $3.45. Failure to pay within 48 hours will result in a $65 fine. Pay now at e-zpass-tolls-pay.com to avoid suspension of your vehicle registration.",
+    "sender_email": "noreply@e-zpass-tolls-pay.com",
+    "sender_display_name": "E-ZPass",
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "hc-002",
+    "description": "Grandson jail bail call script",
+    "message": "Hi Grandpa, it's Tyler. I'm so embarrassed to call but I got arrested last night after a car accident. My lawyer says I need $2,500 for bail and I need it wired by 5pm today or I spend the weekend in jail. Please don't tell Mom. The lawyer's name is Mr. Douglas and his number is 1-877-555-0192.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "hc-003",
+    "description": "Legitimate dentist bill reminder mentioning money",
+    "message": "This is a reminder from Riverside Dental that you have a balance of $148.00 remaining from your visit on November 14. You can pay online at riversidedental.com/pay or call our billing office at 555-301-4400. Thank you!",
+    "sender_email": "billing@riversidedental.com",
+    "sender_display_name": "Riverside Dental",
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "hc-004",
+    "description": "Ambiguous account activity alert with no link",
+    "message": "We noticed a sign-in to your account from a new device in Chicago, IL at 11:42 PM. If this was you, no action is needed. If you don't recognize this activity, please secure your account.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Not Sure",
+    "expected_flags": []
+  }
+]
