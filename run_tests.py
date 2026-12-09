@@ -43,6 +43,15 @@ def _flags_pass(actual_flags: list[dict], expected_flag_types: list[str]) -> boo
     return set(expected_flag_types).issubset(actual_types)
 
 
+def _next_step_excludes_pass(next_step: str, excluded: list[str]) -> bool:
+    """Return True if next_step does NOT contain any of the excluded strings."""
+    ns_norm = next_step.lower().replace("-", "").replace(" ", "")
+    for ex in excluded:
+        if ex.lower().replace("-", "").replace(" ", "") in ns_norm:
+            return False
+    return True
+
+
 def _fmt(ok: bool) -> str:
     return f"{GREEN}PASS{RESET}" if ok else f"{RED}FAIL{RESET}"
 
@@ -84,15 +93,17 @@ def main() -> int:
     print("-" * 80)
 
     for case in cases:
-        tc_id      = case["id"]
-        desc       = case["description"]
-        expected_v = case["expected_verdict"]
-        expected_f = case.get("expected_flags", [])
+        tc_id         = case["id"]
+        desc          = case["description"]
+        expected_v    = case["expected_verdict"]
+        expected_f    = case.get("expected_flags", [])
+        exclude_ns    = case.get("expected_next_step_excludes", [])
 
         payload = {
             "message":             case["message"],
             "sender_email":        case.get("sender_email"),
             "sender_display_name": case.get("sender_display_name"),
+            "sender_phone":        case.get("sender_phone"),
         }
         # Include sender_known only when explicitly set in the test case (bool, not None)
         if "sender_known" in case:
@@ -116,20 +127,23 @@ def main() -> int:
         if args.delay > 0:
             import time; time.sleep(args.delay)
 
-        actual_v = data.get("verdict", "")
-        actual_f = data.get("flags", [])
+        actual_v  = data.get("verdict", "")
+        actual_f  = data.get("flags", [])
+        actual_ns = data.get("next_step", "")
 
-        v_ok = _verdict_pass(actual_v, expected_v)
-        f_ok = _flags_pass(actual_f, expected_f)
-        overall = v_ok and f_ok
+        v_ok  = _verdict_pass(actual_v, expected_v)
+        f_ok  = _flags_pass(actual_f, expected_f)
+        ns_ok = _next_step_excludes_pass(actual_ns, exclude_ns)
+        overall = v_ok and f_ok and ns_ok
 
         v_str = f"{_fmt(v_ok)} ({actual_v})"
         f_str = _fmt(f_ok)
+        ns_str = f"  ns:{_fmt(ns_ok)}" if exclude_ns else ""
 
         if not expected_f:
             f_str = f"{GREEN}N/A{RESET}"
 
-        print(f"{tc_id:<10} {desc:<40} {v_str:<30} {f_str:<20}")
+        print(f"{tc_id:<10} {desc:<40} {v_str:<30} {f_str:<20}{ns_str}")
 
         if not overall:
             if not v_ok:
@@ -137,6 +151,8 @@ def main() -> int:
             if not f_ok:
                 missing = set(expected_f) - {fl["type"] for fl in actual_f}
                 print(f"           {YELLOW}> missing flag(s):  {', '.join(missing)}{RESET}")
+            if not ns_ok:
+                print(f"           {YELLOW}> next_step echoes scam contact: {actual_ns[:80]}{RESET}")
             failed += 1
         else:
             passed += 1

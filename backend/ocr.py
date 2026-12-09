@@ -23,8 +23,10 @@ VISION_MODEL = os.environ.get("VISION_MODEL", "granite3.2-vision:latest")
 GENERATE_URL = f"{OLLAMA_URL}/api/generate"
 
 _PROMPT = (
-    "Extract every word of visible text from this image exactly as written. "
-    "Output only the raw text — no explanations, no labels, no markdown formatting. "
+    "Transcribe all text in this image exactly as written, word for word, "
+    "including the sender name or phone number at the top, links, phone numbers, "
+    "and email addresses. "
+    "Output only the transcribed text. Do not describe the image. "
     "If the image contains no readable text, reply with exactly: NO_TEXT"
 )
 

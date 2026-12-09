@@ -19,7 +19,12 @@ from models import AIResult
 MODEL_NAME = "mock-adapter-v1"
 
 
-async def analyze(message: str, flags_summary: str, sender_known: bool | None = None) -> AIResult:
+async def analyze(
+    message: str,
+    flags_summary: str,
+    sender_known: bool | None = None,
+    sender_phone: str | None = None,
+) -> AIResult:
     """
     Always returns a 'Not Sure' verdict so it's visually obvious when the
     real model hasn't been wired up yet.

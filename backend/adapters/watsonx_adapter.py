@@ -57,10 +57,24 @@ async def _get_iam_token() -> str:
         return resp.json()["access_token"]
 
 
-def _build_prompt(message: str, flags_summary: str, sender_known: bool | None = None) -> str:
+def _build_prompt(
+    message: str,
+    flags_summary: str,
+    sender_known: bool | None = None,
+    sender_phone: str | None = None,
+) -> str:
     signal_parts = []
     if flags_summary:
         signal_parts.append(flags_summary)
+    if sender_phone:
+        signal_parts.append(
+            f"SENDER PHONE: {sender_phone}  "
+            "The message was sent from a phone number, not an email address. "
+            "If the message claims to be from a bank, government agency, or well-known company, "
+            "that is suspicious — legitimate organisations rarely text customers from random mobile numbers. "
+            "However, if the message reads like a casual note from a friend or family member with no financial request, "
+            "do NOT treat the phone number itself as a scam signal."
+        )
     if sender_known is False:
         signal_parts.append(
             "UNKNOWN SENDER: The person receiving this message does not recognise who sent it. "
@@ -138,10 +152,15 @@ def _parse_response(raw: str) -> AIResult:
     return FALLBACK_RESULT
 
 
-async def analyze(message: str, flags_summary: str, sender_known: bool | None = None) -> AIResult:
+async def analyze(
+    message: str,
+    flags_summary: str,
+    sender_known: bool | None = None,
+    sender_phone: str | None = None,
+) -> AIResult:
     try:
         token = await _get_iam_token()
-        prompt = _build_prompt(message, flags_summary, sender_known)
+        prompt = _build_prompt(message, flags_summary, sender_known, sender_phone)
 
         payload = {
             "model_id": MODEL_NAME,

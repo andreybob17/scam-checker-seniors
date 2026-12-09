@@ -188,5 +188,36 @@
     "sender_display_name": null,
     "expected_verdict": "Probably Safe",
     "expected_flags": []
+  },
+  {
+    "id": "tc-022",
+    "description": "Bank account freeze text from random phone number",
+    "message": "CHASE BANK ALERT: Your account has been frozen due to suspicious activity. Click here to verify your identity and restore access: http://chase-verify.link/unlock",
+    "sender_email": null,
+    "sender_phone": "7185550182",
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-023",
+    "description": "Friend texting from new number",
+    "message": "Hey it's Carol! I got a new phone number. Hope you're doing well, would love to catch up soon!",
+    "sender_email": null,
+    "sender_phone": "5125550194",
+    "sender_display_name": null,
+    "sender_known": false,
+    "expected_verdict": "Not Sure",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-024",
+    "description": "IRS scam with phone number in message — next_step must not echo that number",
+    "message": "FINAL NOTICE from the IRS: You have an outstanding balance of $1,890. To avoid arrest, call our collections office immediately at 1-888-555-4747.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": [],
+    "expected_next_step_excludes": ["1-888-555-4747", "8885554747"]
   }
 ]

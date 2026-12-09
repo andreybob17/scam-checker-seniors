@@ -19,6 +19,10 @@ class AnalyzeRequest(BaseModel):
         None,
         description="Optional sender e-mail address (e.g. support@triviaconnect.com).",
     )
+    sender_phone: Optional[str] = Field(
+        None,
+        description="Optional sender phone number (e.g. 8005551234). Domain checks are skipped; number is passed to the AI prompt.",
+    )
     sender_display_name: Optional[str] = Field(
         None,
         description="Optional display name shown in the e-mail client (e.g. Chase Bank).",
