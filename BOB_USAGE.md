@@ -88,4 +88,27 @@ Prompt improvements and rate-limit fix committed. tc-017 fix deferred to Dec 3 (
 
 ---
 
+### Session 5 — Frontend polish, test-runner fix, README, final test run
+**Prompt given to Bob:**
+> Deadline is tomorrow at 2 PM, so prioritize a working demo over polish. Do these in order and don't wait on the background server:
+> Frontend: one simple web page served by the FastAPI backend… large text box, optional "Who sent it?" email field, big "Check it" button, verdict in large colored text, footer disclaimer.
+> Run the full test suite against Ollama granite4:micro and show pass/fail per case. Fix failures by improving the prompt or logic, not by changing expected verdicts. Stop after two rounds of fixes.
+> Rewrite README.md…
+> Update BOB_USAGE.md, then commit and push.
+
+**What Bob produced:**
+- Rewrote `frontend/index.html`: larger fonts (h1 2.6rem, verdict 1.7rem, body 1.25rem), high-contrast verdict boxes (deeper border colours), optional "Who sent it?" email field wired to `sender_email` in the POST body, footer disclaimer, smoother scroll-to-result on mobile, removed redundant confidence display
+- Fixed `run_tests.py`: the payload builder never included `sender_known` from test-case JSON — `tc-017` has `"sender_known": false` but it was silently dropped. Added `if "sender_known" in case: payload["sender_known"] = case["sender_known"]`
+- **Round 1 test run:** 21/21 PASS — no prompt changes needed. The single failure (tc-017 "wrong-number opener") was entirely caused by the missing `sender_known` field in the payload, not by the model or prompt
+- Rewrote `README.md`: problem statement, solution description, architecture diagram (ASCII), Granite/Ollama/watsonx adapter explanation, deterministic domain-check explanation, AI for Good theme, Bob usage summary, full local-run instructions, project structure tree
+- Updated `BOB_USAGE.md` (this entry)
+
+**Key finding:**
+No prompt changes were required in this session. All 21 test cases pass with the existing prompt against `granite4:micro`. The root cause of the previously observed tc-017 failure was a bug in the test runner, not in the model or prompt.
+
+**How the output was used:**
+All files staged and committed. Project is demo-ready at `http://localhost:8000`.
+
+---
+
 *Add an entry here each time Bob is used during development.*

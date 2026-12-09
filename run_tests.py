@@ -94,6 +94,9 @@ def main() -> int:
             "sender_email":        case.get("sender_email"),
             "sender_display_name": case.get("sender_display_name"),
         }
+        # Include sender_known only when explicitly set in the test case (bool, not None)
+        if "sender_known" in case:
+            payload["sender_known"] = case["sender_known"]
         # Remove None values so Pydantic optional fields work correctly
         payload = {k: v for k, v in payload.items() if v is not None}
 
