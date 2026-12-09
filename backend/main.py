@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 # Load .env before anything else so adapters read the right values
 load_dotenv()
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,6 +30,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 import analyzer
+import ocr
 from models import AnalyzeRequest, AnalyzeResponse
 
 # ---------------------------------------------------------------------------
@@ -76,6 +77,35 @@ async def health():
         "backend": os.environ.get("AI_BACKEND", "mock"),
         "model":   os.environ.get("GRANITE_MODEL_ID", "ibm/granite-4-h-small"),
     }
+
+
+@app.post("/ocr", tags=["core"])
+async def ocr_image(file: UploadFile = File(...)):
+    """
+    Accept an uploaded image, extract its text with granite3.2-vision,
+    and return { "text": "<extracted text>" }.
+    On failure returns { "error": "<reason>" } with HTTP 422.
+    """
+    _ALLOWED = {"image/png", "image/jpeg", "image/webp", "image/gif",
+                "image/bmp", "image/tiff", "image/heic"}
+    ct = (file.content_type or "").lower()
+    if ct not in _ALLOWED:
+        return JSONResponse({"error": "unsupported_type"}, status_code=415)
+
+    image_bytes = await file.read()
+    if len(image_bytes) > 10 * 1024 * 1024:  # 10 MB guard
+        return JSONResponse({"error": "file_too_large"}, status_code=413)
+
+    try:
+        text = await ocr.extract_text(image_bytes)
+        return {"text": text}
+    except RuntimeError as exc:
+        reason = str(exc)
+        if reason == "no_text":
+            return JSONResponse({"error": "no_text"}, status_code=422)
+        return JSONResponse({"error": "ocr_failed"}, status_code=422)
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "ocr_failed"}, status_code=422)
 
 
 @app.post("/analyze", response_model=AnalyzeResponse, tags=["core"])
