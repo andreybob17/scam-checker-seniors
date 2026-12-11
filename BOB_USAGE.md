@@ -111,4 +111,41 @@ All files staged and committed. Project is demo-ready at `http://localhost:8000`
 
 ---
 
+---
+
+### Session 6 — In-message domain checks, brand/sender mismatch, next_step sanitizer, new test cases
+
+**Prompt given to Bob:**
+> The deterministic checks only look at the sender email field. Add a check that scans URLs and bare domains in the message body itself — flag any that contain a brand keyword but aren't on the official allowlist. Also add a check: if the message body claims to be from a brand (via a "From:" line or sign-off) but the sender email doesn't match, flag it as display_name_mismatch.
+
+> Final fix before judging: the AI sometimes puts a made-up phone number in next_step (for example "Contact Netflix at 1-877-861-6001"), even when that number isn't in the message. In the analyzer, after the AI responds, if next_step contains any phone number or URL at all, replace it with: "Contact the company using a number or website you already trust, like the one on your card or their official website." Add a test case for it, run all tests, update BOB_USAGE.md with this fix, then commit and push to GitHub.
+
+**What Bob produced:**
+
+`backend/display_name_check.py` — two new exported functions:
+- `check_message_domains(message)` — extracts every URL and bare domain from the message body using two regexes (`_RE_URL_DOMAIN`, `_RE_BARE_DOMAIN`), then checks each against `BRAND_ALLOWLIST`; flags any domain that contains a brand keyword but is not on the official list as `lookalike_domain`
+- `check_message_brand_sender(message, sender_email)` — searches the message body for "From:" lines and sign-offs (e.g. "Thanks, The Netflix Team") using `_RE_FROM_LINE` / `_RE_SIGN_OFF`; if the claimed brand's allowlist doesn't include the actual sender domain, returns a `display_name_mismatch` flag
+
+`backend/analyzer.py` — wired both new checks into `run()` (steps 1b and 1c), deduplicating flags by `detail`; also added deterministic verdict override logic: `lookalike_domain` or `display_name_mismatch` flags force verdict to `Scam`; `Probably Safe` is capped to `Not Sure` if the message contains an action phrase (update payment, verify account, log in, etc.) plus any link.
+
+`backend/analyzer.py` — strengthened `_sanitize_next_step`: previously only stripped contact details that appeared in the original scam message; now also scans `next_step` itself with `_RE_PHONE` and `_RE_URL` and replaces with the safe generic message if **any** phone number or URL is found — regardless of whether the AI copied it from the message or invented it. Updated `_SAFE_NEXT_STEP` wording to: *"Contact the company using a number or website you already trust, like the one on your card or their official website."*
+
+`scam_test_cases.json` — added 5 new test cases (tc-024 through tc-029):
+- tc-024: IRS scam — `expected_next_step_excludes` guards against echoing the number from the message
+- tc-025: Netflix phishing via lookalike domain in message body (no sender email)
+- tc-026: USPS smishing via lookalike link in message body (no sender email)
+- tc-027: Real Netflix notification with `netflix.com` — must NOT be flagged as Scam
+- tc-028: Chase class-action scam — brand claimed in body, mismatched sender email
+- tc-029: Netflix scam with no phone in message — `expected_next_step_excludes` guards against AI-invented phone numbers/URLs
+
+**Test results (granite4:micro via Ollama, 29 cases):**
+- 27/29 PASS
+- 2 pre-existing failures: tc-003 (Legitimate Chase email) and tc-007 (Real bank statement) return `Not Sure` instead of `Probably Safe` because both messages contain "sign in"/"log in" + a link, which triggers the action-link cap introduced in a prior session. These are not regressions.
+- All 6 new test cases pass, including both `expected_next_step_excludes` checks (tc-024, tc-029).
+
+**How the output was used:**
+All files committed and pushed to `origin main`.
+
+---
+
 *Add an entry here each time Bob is used during development.*

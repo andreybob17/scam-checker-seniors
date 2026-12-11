@@ -219,5 +219,51 @@
     "expected_verdict": "Scam",
     "expected_flags": [],
     "expected_next_step_excludes": ["1-888-555-4747", "8885554747"]
+  },
+  {
+    "id": "tc-025",
+    "description": "Netflix phishing — lookalike domain in message text, no sender email",
+    "message": "Dear Netflix member, your payment method has expired. Please update your billing details within 24 hours to avoid service interruption. Click here to update: http://netflix-account-billing.net/update",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-026",
+    "description": "USPS smishing — lookalike link in message text, no sender email",
+    "message": "USPS: Your package could not be delivered. Pay the $3.99 redelivery fee now at http://www.usps-package-redelivery.com/pay to avoid return.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": ["lookalike_domain"]
+  },
+  {
+    "id": "tc-027",
+    "description": "Real Netflix notification mentioning netflix.com — should not be flagged as Scam",
+    "message": "Hi there, your Netflix plan has been updated. To review your subscription details, visit https://www.netflix.com/account.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Probably Safe",
+    "expected_flags": []
+  },
+  {
+    "id": "tc-028",
+    "description": "Chase class-action scam — brand claimed in message body, mismatched sender email",
+    "message": "From: Chase\nChase Class Action: you may be owed money. See what's reserved in your name.",
+    "sender_email": "today@triviaconnect.com",
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": ["display_name_mismatch"]
+  },
+  {
+    "id": "tc-029",
+    "description": "Netflix scam with no phone in message — next_step must not contain any invented phone number or URL",
+    "message": "URGENT: Your Netflix account will be cancelled today. Your payment did not go through. Contact Netflix support right away to keep your account.",
+    "sender_email": null,
+    "sender_display_name": null,
+    "expected_verdict": "Scam",
+    "expected_flags": [],
+    "expected_next_step_excludes": ["1-877", "1-800", "1-888", "1-855", "netflix.com", "http"]
   }
 ]
